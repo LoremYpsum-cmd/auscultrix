@@ -29,3 +29,8 @@ docs/tesi-6/
 docs/scientifico/revisione-della-tesi.md
 packaging/store-assets/chrome/_raw/
 packaging/store-assets/chrome/_work/
+packaging/apple-build/
+
+# tutte le versioni PDF della tesi restano locali
+docs/tesi_Caccamo_*.pdf
+docs/tesi-6-*/

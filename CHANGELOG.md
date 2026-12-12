@@ -1,5 +1,8 @@
 # Changelog
 
+## 6.0.3
+- **Posizione de I Camillas.** I loro brani hanno ora come città Pesaro (`MANUAL_ARTIST_GEO` in `lib/music-geo.js`): scegliendo Italia → Pesaro nel blocco «Da dove viene» il filtro li trova tutti. Prima avevano solo «Italia» e non comparivano sotto nessuna città. Le posizioni inserite a mano non vengono rigenerate dallo script del catalogo.
+
 ## 6.0.2
 - **Scheda degli store.** Nome per gli store descrittivo («Auscultrix: diario dell'umore, musica e paesaggio sonoro» / «Auscultrix: mood diary, music and generative soundscape», chiave `extStoreName`; il pannello continua a chiamarsi Auscultrix) e riassunto riscritto (≤ 132 caratteri). Testi della scheda e immagini nei formati del Chrome Web Store in `packaging/store-assets/chrome/`.
 

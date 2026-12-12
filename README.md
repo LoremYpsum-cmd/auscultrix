@@ -1,6 +1,6 @@
 # Auscultrix — ascolto, paesaggio sonoro generativo e media che confortano
 
-**Versione 6.0.2** · Estensione Manifest V3 per Chrome, con varianti derivate per Firefox e Safari (macOS/iOS).
+**Versione 6.0.3** · Estensione Manifest V3 per Chrome, con varianti derivate per Firefox e Safari (macOS/iOS).
 Sito e documentazione: **https://loremypsum-cmd.github.io/auscultrix/**
 
 *Listening, generative soundscape and comforting media: a browser extension that computes on the device. Italian and English.*
