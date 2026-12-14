@@ -113,12 +113,25 @@ async function send(chatId, text, extra = {}) {
   return call('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
 }
 
+// ---------- what the bot does (exact: music only, no books, films or soundscape)
+const WHAT_IT = 'Auscultrix ti chiede come stai e prepara una playlist fino a 40 brani: parte vicina a come ti senti e poi si sposta piano per stabilizzarti. È un\'opera di arti digitali, non un dispositivo medico e non sostituisce una cura. Se stai male, parlane con qualcuno di fiducia.';
+const WHAT_EN = 'Auscultrix asks how you feel and prepares a playlist of up to 40 tracks: it starts close to how you feel, then moves gently to steady you. It is a digital artwork, not a medical device, and does not replace care. If you are struggling, talk to someone you trust.';
+
+const DESCRIPTION = {
+  it: 'Scrivi come stai o tocca un\'etichetta, poi scegli la tua energia: Auscultrix prepara una playlist fino a 40 brani che parte vicina a come ti senti e poi si sposta piano. I brani si aprono su YouTube, uno per uno o, quando possibile, in una coda unica. Con /zona scegli da dove viene la musica, con /impostazioni la collezione. Solo musica: niente libri, film o paesaggi sonori. Non è un dispositivo medico. Se stai male: /aiuto.',
+  en: 'Write how you feel or tap a label, then pick your energy: Auscultrix prepares a playlist of up to 40 tracks that starts close to how you feel and moves gently. Tracks open on YouTube, one by one or, when possible, as a single queue. /zone sets where the music comes from, /settings the collection. Music only: no books, films or soundscapes. Not a medical device. If you are struggling: /help.',
+};
+const SHORT = {
+  it: 'Una playlist fino a 40 brani vicina a come stai, da ascoltare su YouTube. Solo musica. Non è un dispositivo medico.',
+  en: 'A playlist of up to 40 tracks close to how you feel, played on YouTube. Music only. Not a medical device.',
+};
+
 // ---------- actions
 async function welcome(chatId, lang) {
   const lines = [
     `<b>Auscultrix</b>`,
-    // The panel's notice, minus its last sentence: on Telegram the words do leave the computer.
-    esc(E.t('disclaimer').replace(/\s*(Quello che scrivi resta sul tuo computer|What you write stays on your computer)\.?\s*$/i, '')),
+    // Not the panel's notice: the bot offers music only, and words do leave the computer.
+    esc(L(lang, WHAT_IT, WHAT_EN)),
     '',
     `1. ${esc(E.t('onboardStep1'))}`,
     `2. ${esc(L(lang, 'Scegli la tua energia: preparo la musica vicina a come ti senti, poi si sposta piano.', 'Pick your energy: the music starts close to how you feel, then moves gently.'))}`,
@@ -275,6 +288,21 @@ async function main() {
     ],
     language_code: 'it',
   });
+  await call('setMyCommands', {
+    commands: [
+      { command: 'mood', description: 'How are you, really?' },
+      { command: 'settings', description: 'Collection and zone' },
+      { command: 'zone', description: 'Where the music comes from: /zone Tokyo' },
+      { command: 'data', description: 'Your things' },
+      { command: 'forget', description: 'Delete everything the bot has about you' },
+      { command: 'help', description: 'If you need to talk' },
+    ],
+  });
+  // The texts Telegram shows before «Start» and on the bot's profile.
+  for (const [lang, code] of [['it', 'it'], ['en', undefined]]) {
+    await call('setMyDescription', { description: DESCRIPTION[lang], ...(code ? { language_code: code } : {}) });
+    await call('setMyShortDescription', { short_description: SHORT[lang], ...(code ? { language_code: code } : {}) });
+  }
   const me = await call('getMe', {});
   console.log(`Auscultrix su Telegram: @${me?.username} in ascolto`);
   let offset = 0;
