@@ -38,3 +38,5 @@ docs/tesi-6-*/
 # bot Telegram: token e dati delle chat restano su questo computer
 bot/telegram/.token
 bot/telegram/state/
+bot/telegram/server/config.php
+bot/telegram/.webhook-secret

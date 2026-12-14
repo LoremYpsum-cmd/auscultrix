@@ -3,8 +3,13 @@
  * Auscultrix on Telegram: the extension's engine (lib/, data/) answering in a
  * chat, with no web page in between. No dependencies: Node 20+ and the Bot API.
  *
- *   TELEGRAM_BOT_TOKEN=123:abc node bot/telegram/bot.mjs
- *   (or put the token in bot/telegram/.token)
+ *   node bot/telegram/bot.mjs                 always on (long polling)
+ *   node bot/telegram/bot.mjs --update < u.json   one update from stdin (webhook,
+ *                                             used by server/webhook.php on a PHP host)
+ *   node bot/telegram/bot.mjs --set-webhook <https url> <secret>
+ *   node bot/telegram/bot.mjs --delete-webhook
+ * Token: TELEGRAM_BOT_TOKEN, or the file named by AUSCULTRIX_TOKEN_FILE,
+ * or bot/telegram/.token. Chat data: AUSCULTRIX_STATE_DIR or bot/telegram/state.
  *
  * What is kept, per chat, in bot/telegram/state/<chat>.json: the same things the
  * extension keeps on the computer (numbers about past sessions, tracks already
@@ -19,9 +24,10 @@ import { useStore } from './chrome-shim.mjs';
 import * as E from './engine.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const STATE = join(HERE, 'state');
+const STATE = process.env.AUSCULTRIX_STATE_DIR || join(HERE, 'state');
+const TOKEN_FILE = process.env.AUSCULTRIX_TOKEN_FILE || join(HERE, '.token');
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN ||
-  (existsSync(join(HERE, '.token')) ? readFileSync(join(HERE, '.token'), 'utf8').trim() : '');
+  (existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, 'utf8').trim() : '');
 if (!TOKEN) {
   console.error('Manca il token: TELEGRAM_BOT_TOKEN=… oppure bot/telegram/.token');
   process.exit(1);
@@ -40,21 +46,34 @@ async function call(method, body) {
 }
 
 // ---------- per-chat storage (what the extension keeps in chrome.storage.local)
+// Default: one JSON file per chat in STATE. A server can plug in another backend
+// (server.mjs uses Deno KV on Deno Deploy) and turn off the in-memory cache, since
+// several instances may answer the same chat.
+let backend = {
+  async load(chatId) {
+    try { return JSON.parse(await readFile(join(STATE, `${chatId}.json`), 'utf8')); } catch { return null; }
+  },
+  async save(chatId, obj) {
+    await mkdir(STATE, { recursive: true });
+    await writeFile(join(STATE, `${chatId}.json`), JSON.stringify(obj));
+  },
+  async remove(chatId) { await rm(join(STATE, `${chatId}.json`), { force: true }); },
+};
+let cacheStores = true;
+export function configureStorage(b, { cache = false } = {}) { backend = b; cacheStores = cache; }
+
 const stores = new Map();
 async function storeFor(chatId) {
-  if (stores.has(chatId)) return stores.get(chatId);
-  let map = new Map();
-  try {
-    map = new Map(Object.entries(JSON.parse(await readFile(join(STATE, `${chatId}.json`), 'utf8'))));
-  } catch { /* new chat */ }
+  if (cacheStores && stores.has(chatId)) return stores.get(chatId);
+  const obj = await backend.load(chatId);
+  const map = new Map(Object.entries(obj || {}));
   stores.set(chatId, map);
   return map;
 }
 async function saveStore(chatId) {
   const map = stores.get(chatId);
   if (!map || !map.size) return;
-  await mkdir(STATE, { recursive: true });
-  await writeFile(join(STATE, `${chatId}.json`), JSON.stringify(Object.fromEntries(map)));
+  await backend.save(chatId, Object.fromEntries(map));
 }
 
 // In memory only: last mood (numbers) and playlist, text waiting for an energy.
@@ -210,7 +229,7 @@ async function onMessage(msg) {
     case '/cancella': case '/forget':
       await E.forgetEverything();
       live.delete(chatId);
-      await rm(join(STATE, `${chatId}.json`), { force: true });
+      await backend.remove(chatId);
       stores.set(chatId, new Map());
       useStore(stores.get(chatId));
       return send(chatId, esc(L(lang, 'Fatto: ho cancellato tutto quello che avevo su di te.', 'Done: everything I had about you is gone.')));
@@ -275,7 +294,8 @@ async function handle(update) {
   }
 }
 
-async function main() {
+/** Commands and the texts Telegram shows on the bot's profile. */
+async function setupProfile() {
   await E.setLanguage('it');
   await call('setMyCommands', {
     commands: [
@@ -303,6 +323,38 @@ async function main() {
     await call('setMyDescription', { description: DESCRIPTION[lang], ...(code ? { language_code: code } : {}) });
     await call('setMyShortDescription', { short_description: SHORT[lang], ...(code ? { language_code: code } : {}) });
   }
+}
+
+async function readStdin() {
+  const chunks = [];
+  for await (const c of process.stdin) chunks.push(c);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function main() {
+  const [mode, a, b] = process.argv.slice(2);
+  if (mode === '--update') {
+    // Webhook: one update, then exit (the PHP page starts one process per update).
+    const raw = await readStdin();
+    const update = JSON.parse(raw || '{}');
+    await E.setLanguage('it');
+    await handle(update);
+    return;
+  }
+  if (mode === '--set-webhook') {
+    if (!/^https:\/\//.test(a || '') || !b) throw new Error('uso: --set-webhook <https url> <secret>');
+    await setupProfile();
+    const ok = await call('setWebhook', { url: a, secret_token: b, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false, max_connections: 4 });
+    console.log('setWebhook:', ok, JSON.stringify(await call('getWebhookInfo', {})));
+    return;
+  }
+  if (mode === '--delete-webhook') {
+    console.log('deleteWebhook:', await call('deleteWebhook', {}));
+    return;
+  }
+  await setupProfile();
+  // Long polling and a webhook exclude each other: polling needs none set.
+  await call('deleteWebhook', {});
   const me = await call('getMe', {});
   console.log(`Auscultrix su Telegram: @${me?.username} in ascolto`);
   let offset = 0;
@@ -320,5 +372,7 @@ async function main() {
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
-export { handle };
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((err) => { console.error(err); process.exit(1); });
+}
+export { handle, setupProfile, call };
