@@ -34,3 +34,7 @@ packaging/apple-build/
 # tutte le versioni PDF della tesi restano locali
 docs/tesi_Caccamo_*.pdf
 docs/tesi-6-*/
+
+# bot Telegram: token e dati delle chat restano su questo computer
+bot/telegram/.token
+bot/telegram/state/
