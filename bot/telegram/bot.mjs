@@ -118,12 +118,12 @@ const WHAT_IT = 'Auscultrix ti chiede come stai e prepara una playlist fino a 40
 const WHAT_EN = 'Auscultrix asks how you feel and prepares a playlist of up to 40 tracks: it starts close to how you feel, then moves gently to steady you. It is a digital artwork, not a medical device, and does not replace care. If you are struggling, talk to someone you trust.';
 
 const DESCRIPTION = {
-  it: 'Scrivi come stai o tocca un\'etichetta, poi scegli la tua energia: Auscultrix prepara una playlist fino a 40 brani che parte vicina a come ti senti e poi si sposta piano. I brani si aprono su YouTube, uno per uno o, quando possibile, in una coda unica. Con /zona scegli da dove viene la musica, con /impostazioni la collezione. Solo musica: niente libri, film o paesaggi sonori. Non è un dispositivo medico. Se stai male: /aiuto.',
-  en: 'Write how you feel or tap a label, then pick your energy: Auscultrix prepares a playlist of up to 40 tracks that starts close to how you feel and moves gently. Tracks open on YouTube, one by one or, when possible, as a single queue. /zone sets where the music comes from, /settings the collection. Music only: no books, films or soundscapes. Not a medical device. If you are struggling: /help.',
+  it: 'Scrivi come stai o tocca un\'etichetta, poi scegli la tua energia: Auscultrix prepara una playlist fino a 40 brani che parte vicina a come ti senti e poi si sposta piano per stabilizzarti. I brani si aprono su YouTube, uno per uno o, quando possibile, in una coda unica. Con /zona scegli da dove viene la musica, con /impostazioni la collezione. Non è un dispositivo medico. Se stai male: /aiuto.',
+  en: 'Write how you feel or tap a label, then pick your energy: Auscultrix prepares a playlist of up to 40 tracks that starts close to how you feel and moves gently to steady you. Tracks open on YouTube, one by one or, when possible, as a single queue. /zone sets where the music comes from, /settings the collection. Not a medical device. If you are struggling: /help.',
 };
 const SHORT = {
-  it: 'Una playlist fino a 40 brani vicina a come stai, da ascoltare su YouTube. Solo musica. Non è un dispositivo medico.',
-  en: 'A playlist of up to 40 tracks close to how you feel, played on YouTube. Music only. Not a medical device.',
+  it: 'Una playlist fino a 40 brani vicina a come stai, da ascoltare su YouTube. Non è un dispositivo medico.',
+  en: 'A playlist of up to 40 tracks close to how you feel, played on YouTube. Not a medical device.',
 };
 
 // ---------- actions
