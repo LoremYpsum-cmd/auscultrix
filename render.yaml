@@ -1,0 +1,20 @@
+# Render Blueprint: the Auscultrix Telegram bot as a web service (webhook).
+# The extension itself does not use this file.
+services:
+  - type: web
+    name: auscultrix-bot
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: master
+    buildCommand: node --version
+    startCommand: node bot/telegram/server.mjs
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
