@@ -92,8 +92,8 @@ export function soundscapeFor(mood, chip) {
   return best.id;
 }
 
-async function readMood(words) {
-  const chip = chipFor(words);
+async function readMood(words, labelId) {
+  const chip = (labelId && CHIPS.find((c) => c.id === labelId)) || chipFor(words);
   const input = chip ? chip.it : words;
   const energyPct = chip ? chip.energy : 50; // the panel's slider starts at 50
   let mood = analyzeMoodHeuristic({ input, energy: energyPct / 100 });
@@ -133,9 +133,9 @@ async function onLaunch() {
   return reply({ say: ssml(T.ask), reprompt: ssml(T.askHint), attributes: { step: 'mood' } });
 }
 
-async function onMood(words, attrs) {
+async function onMood(words, attrs, labelId) {
   if (!words) return reply({ say: ssml(T.fallback, T.askHint), reprompt: ssml(T.askHint), attributes: { step: 'mood' } });
-  const { mood, level, chip } = await readMood(words);
+  const { mood, level, chip } = await readMood(words, labelId);
   const attributes = { step: 'choice', mood: keepMood(mood), chip: chip?.id || null, level };
   const card = E.safetyCard(level);
   const [a, b] = E.insight(mood, level);
@@ -227,7 +227,11 @@ async function onIntent(name, req, attrs, user, context) {
   const audioOffset = context?.AudioPlayer?.offsetInMilliseconds || user.player?.offsetMs || 0;
   switch (name) {
     case 'MoodIntent': return onMood(slot('feeling'), attrs);
-    case 'LabelIntent': return onMood(slot('label'), attrs);
+    case 'LabelIntent': {
+      // The id Alexa resolved for the label (MoodLabel values carry the panel's ids).
+      const res = slots.label?.resolutions?.resolutionsPerAuthority?.find((r) => r.status?.code === 'ER_SUCCESS_MATCH');
+      return onMood(slot('label'), attrs, res?.values?.[0]?.value?.id);
+    }
     case 'ChoiceIntent': return onChoice(slot('choice'), attrs, user);
     case 'DataIntent': return reply({ say: ssml(await E.userModelSummary('it')), attributes: attrs, reprompt: attrs.step ? ssml(attrs.step === 'choice' ? T.chooseHint : T.askHint) : undefined });
     case 'ForgetIntent':
