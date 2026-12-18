@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "colei che ascolta",
+      "invocationName": "auscultrix",
       "intents": [
         {
           "name": "LabelIntent",

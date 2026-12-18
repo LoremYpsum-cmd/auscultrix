@@ -6,7 +6,7 @@
           "name": "Auscultrix",
           "summary": "Ti chiede come stai e ti fa ascoltare un paesaggio sonoro o della musica vicina a come ti senti.",
           "description": "Auscultrix è un'opera di arti digitali. Ti chiede come stai, poi ti propone un paesaggio sonoro generativo o della musica con licenza libera: si parte vicino a come ti senti e ci si sposta piano. Non è un dispositivo medico e non sostituisce una cura. Se stai male, parlane con qualcuno di fiducia.",
-          "examplePhrases": ["Alexa, apri colei che ascolta", "Alexa, chiedi a colei che ascolta cosa ricordi di me"],
+          "examplePhrases": ["Alexa, apri auscultrix", "Alexa, chiedi ad auscultrix cosa ricordi di me"],
           "keywords": ["musica", "umore", "paesaggio sonoro", "rilassamento"]
         }
       },
