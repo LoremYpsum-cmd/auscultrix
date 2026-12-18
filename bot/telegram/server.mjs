@@ -101,6 +101,9 @@ const server = http.createServer((req, res) => {
     readBody(req, res, async (raw) => {
       let body;
       try { body = JSON.parse(raw.toString('utf8')); } catch { res.writeHead(400).end(); return; }
+      const r = body?.request || {};
+      // Only the kind of request, never what was said.
+      console.log('alexa', r.type, r.intent?.name || '', r.locale || '');
       const why = await verifyAlexaRequest(raw, req.headers, body);
       if (why) { console.warn('alexa rejected:', why); res.writeHead(400).end(); return; }
       enqueue(() => handleAlexa(body))
