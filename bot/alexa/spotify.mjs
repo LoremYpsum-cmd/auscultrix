@@ -100,7 +100,21 @@ export async function playOnEcho(tracks) {
   if (!uris.length) throw Object.assign(new Error('no tracks on Spotify'), { reason: 'NO_TRACKS' });
   const device = await findEcho();
   if (!device) throw Object.assign(new Error('no Echo among Spotify devices'), { reason: 'NO_DEVICE' });
+  // An idle Echo is listed but refuses /play with 404 until playback is
+  // transferred to it: wake it first, then start the playlist.
+  const wake = async () => {
+    await api('/me/player', { method: 'PUT', body: { device_ids: [device.id], play: false } }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 1200));
+  };
+  if (!device.is_active) await wake();
   await api('/me/player/shuffle', { method: 'PUT', query: { state: 'false', device_id: device.id } }).catch(() => {});
-  await api('/me/player/play', { method: 'PUT', query: { device_id: device.id }, body: { uris: uris.slice(0, 100) } });
+  const body = { uris: uris.slice(0, 100) };
+  try {
+    await api('/me/player/play', { method: 'PUT', query: { device_id: device.id }, body });
+  } catch (err) {
+    if (err.status !== 404) throw err;
+    await wake();
+    await api('/me/player/play', { method: 'PUT', query: { device_id: device.id }, body });
+  }
   return { played: uris.length, skipped, device: device.name };
 }
