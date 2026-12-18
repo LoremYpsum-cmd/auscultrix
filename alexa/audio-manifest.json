@@ -1,0 +1,36 @@
+{
+  "description": "Soundscapes recorded with tools/alexa/render.html (panel defaults: 20 min, room, wind), -20 LUFS MP3 80 kbps",
+  "baseUrl": "https://github.com/LoremYpsum-cmd/auscultrix/releases/download/alexa-audio-1",
+  "files": [
+    {
+      "name": "anxious.mp3",
+      "bytes": 12000697,
+      "sha256": "2846d1fe96dc3d5d92bba1e3aca064c48f0aada268dd4f55532cf6556ea0c52c"
+    },
+    {
+      "name": "great.mp3",
+      "bytes": 12000697,
+      "sha256": "9b7b843529999d6034421df0397613de6595e07e7551180d6546626e347025fa"
+    },
+    {
+      "name": "low.mp3",
+      "bytes": 12000697,
+      "sha256": "df04b7044aa9cc835ccdebcb1dc6ffca1c2a730467ca6c6fba8f2a331428920e"
+    },
+    {
+      "name": "motivated.mp3",
+      "bytes": 12000697,
+      "sha256": "e56b3689177d5aafbc6db30a56fc1d25aa6649e2531d633752753f80abdbb451"
+    },
+    {
+      "name": "relaxed.mp3",
+      "bytes": 12000697,
+      "sha256": "d34576ec7f6231b9e83d6504d347b04b375d9dcd77cb954b768ce732562ed451"
+    },
+    {
+      "name": "tired.mp3",
+      "bytes": 12000697,
+      "sha256": "b9981be9cbbddcde607165f777e0bbb99530d23ee754566f3a45970fa50949a6"
+    }
+  ]
+}

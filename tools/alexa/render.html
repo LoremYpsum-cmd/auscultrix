@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Auscultrix · soundscapes for Alexa</title>
+<pre id="log">ready</pre>
+<script type="module">
+// The panel's soundscape (lib/soundscape.js + lib/soundscape-audio.js) recorded
+// with the panel's default settings: 20 minutes, room, wind, fade out.
+import { analyzeMoodHeuristic } from '../../lib/mood.js';
+import { buildScore, SOUNDSCAPE_DEFAULT_PREFS as P } from '../../lib/soundscape.js';
+import { renderScoreOffline } from '../../lib/soundscape-audio.js';
+import { encodeWav16 } from '../../lib/wav.js';
+import { CHIPS } from './chips.mjs';
+
+const log = (s) => { document.getElementById('log').textContent += '\n' + s; };
+const RATE = 44100;
+window.renderAll = async (only) => {
+  const done = [];
+  for (const c of CHIPS) {
+    if (only && !only.includes(c.id)) continue;
+    const t0 = performance.now();
+    const mood = analyzeMoodHeuristic({ input: c.it, energy: c.energy / 100 });
+    const score = buildScore(mood, { durationS: P.minutes * 60, fadeOut: true, seed: c.seed, space: P.space, soundmark: P.soundmark, hour: 12 });
+    const buf = await renderScoreOffline(score, { sampleRate: RATE, volume: P.volume });
+    const wav = encodeWav16([buf.getChannelData(0), buf.getChannelData(1)], RATE, { seed: score.seed });
+    const r = await fetch(`/save?name=${c.id}.wav`, { method: 'POST', body: wav });
+    const meta = { id: c.id, valence: mood.valence, energy: mood.energy, targetValence: mood.targetValence, targetEnergy: mood.targetEnergy, seed: c.seed, durationS: score.durationS };
+    await fetch(`/save?name=${c.id}.json`, { method: 'POST', body: JSON.stringify(meta) });
+    log(`${c.id}: ${r.status} ${Math.round(performance.now() - t0)} ms`);
+    done.push(meta);
+  }
+  return done;
+};
+
+// ?auto=id,id → record those (all if empty), then the title says DONE (headless use).
+const q = new URLSearchParams(location.search);
+if (q.has('auto')) {
+  const ids = q.get('auto') ? q.get('auto').split(',') : null;
+  window.renderAll(ids).then(() => { document.title = 'DONE'; fetch('/save?name=done.json', { method: 'POST', body: '{}' }); })
+    .catch((e) => { document.title = 'FAIL ' + e.message; fetch('/save?name=fail.json', { method: 'POST', body: JSON.stringify(String(e)) }); });
+}
+</script>

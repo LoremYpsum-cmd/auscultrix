@@ -40,3 +40,6 @@ bot/telegram/.token
 bot/telegram/state/
 bot/telegram/server/config.php
 bot/telegram/.webhook-secret
+alexa/audio-wav/
+alexa/audio/
+bot/alexa/.spotify-*

@@ -1,0 +1,106 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "colei che ascolta",
+      "intents": [
+        {
+          "name": "LabelIntent",
+          "slots": [{ "name": "label", "type": "MoodLabel" }],
+          "samples": [
+            "{label}",
+            "sto {label}",
+            "sono {label}",
+            "mi sento {label}",
+            "oggi sono {label}",
+            "oggi sto {label}",
+            "sono un po' {label}",
+            "mi sento un po' {label}",
+            "sono molto {label}"
+          ]
+        },
+        {
+          "name": "MoodIntent",
+          "slots": [{ "name": "feeling", "type": "AMAZON.SearchQuery" }],
+          "samples": [
+            "mi sento {feeling}",
+            "oggi mi sento {feeling}",
+            "sto così {feeling}",
+            "oggi {feeling}",
+            "ti dico che {feeling}",
+            "allora {feeling}",
+            "beh {feeling}",
+            "insomma {feeling}",
+            "va così {feeling}",
+            "come sto {feeling}"
+          ]
+        },
+        {
+          "name": "ChoiceIntent",
+          "slots": [{ "name": "choice", "type": "ListenType" }],
+          "samples": [
+            "{choice}",
+            "voglio {choice}",
+            "vorrei {choice}",
+            "un {choice}",
+            "della {choice}",
+            "il {choice}",
+            "la {choice}",
+            "fammi sentire {choice}",
+            "metti {choice}",
+            "fammi ascoltare {choice}"
+          ]
+        },
+        {
+          "name": "DataIntent",
+          "slots": [],
+          "samples": ["cosa ricordi di me", "cosa sai di me", "le mie cose", "i miei dati"]
+        },
+        {
+          "name": "ForgetIntent",
+          "slots": [],
+          "samples": ["cancella i miei dati", "dimentica tutto", "cancella tutto", "dimentica i miei dati"]
+        },
+        {
+          "name": "SupportIntent",
+          "slots": [],
+          "samples": ["ho bisogno di aiuto", "ho bisogno di parlare", "aiutami", "sto male davvero", "chi posso chiamare"]
+        },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.PauseIntent", "samples": [] },
+        { "name": "AMAZON.ResumeIntent", "samples": [] },
+        { "name": "AMAZON.NextIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.LoopOffIntent", "samples": [] },
+        { "name": "AMAZON.LoopOnIntent", "samples": [] },
+        { "name": "AMAZON.PreviousIntent", "samples": [] },
+        { "name": "AMAZON.RepeatIntent", "samples": [] },
+        { "name": "AMAZON.ShuffleOffIntent", "samples": [] },
+        { "name": "AMAZON.ShuffleOnIntent", "samples": [] },
+        { "name": "AMAZON.StartOverIntent", "samples": [] }
+      ],
+      "types": [
+        {
+          "name": "MoodLabel",
+          "values": [
+            { "id": "great", "name": { "value": "alla grande", "synonyms": ["benissimo", "molto bene"] } },
+            { "id": "low", "name": { "value": "un po' giù", "synonyms": ["giù", "triste"] } },
+            { "id": "anxious", "name": { "value": "ansioso", "synonyms": ["ansiosa", "in ansia"] } },
+            { "id": "tired", "name": { "value": "stanco", "synonyms": ["stanca"] } },
+            { "id": "motivated", "name": { "value": "motivato", "synonyms": ["motivata"] } },
+            { "id": "relaxed", "name": { "value": "rilassato", "synonyms": ["rilassata"] } }
+          ]
+        },
+        {
+          "name": "ListenType",
+          "values": [
+            { "id": "soundscape", "name": { "value": "paesaggio sonoro", "synonyms": ["paesaggio", "suoni", "suoni ambientali", "un paesaggio sonoro"] } },
+            { "id": "music", "name": { "value": "musica", "synonyms": ["della musica", "canzoni", "brani"] } }
+          ]
+        }
+      ]
+    }
+  }
+}

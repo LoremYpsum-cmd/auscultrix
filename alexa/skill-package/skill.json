@@ -1,0 +1,33 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "it-IT": {
+          "name": "Auscultrix",
+          "summary": "Ti chiede come stai e ti fa ascoltare un paesaggio sonoro o della musica vicina a come ti senti.",
+          "description": "Auscultrix è un'opera di arti digitali. Ti chiede come stai, poi ti propone un paesaggio sonoro generativo o della musica con licenza libera: si parte vicino a come ti senti e ci si sposta piano. Non è un dispositivo medico e non sostituisce una cura. Se stai male, parlane con qualcuno di fiducia.",
+          "examplePhrases": ["Alexa, apri colei che ascolta", "Alexa, chiedi a colei che ascolta cosa ricordi di me"],
+          "keywords": ["musica", "umore", "paesaggio sonoro", "rilassamento"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["IT"],
+      "category": "MUSIC_AND_AUDIO_ACCESSORIES"
+    },
+    "apis": {
+      "custom": {
+        "endpoint": { "uri": "https://bot.echoclips.com/alexa", "sslCertificateType": "Trusted" },
+        "interfaces": [{ "type": "AUDIO_PLAYER" }]
+      }
+    },
+    "manifestVersion": "1.0",
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": { "it-IT": { "privacyPolicyUrl": "https://loremypsum-cmd.github.io/auscultrix/privacy-policy" } }
+    }
+  }
+}
