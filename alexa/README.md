@@ -1,6 +1,6 @@
 # Auscultrix su Alexa
 
-Skill personalizzata, in italiano. Si apre con «Alexa, apri auscultrix».
+Skill personalizzata, in italiano. Si apre con «Alexa, apri il mio diario sonoro».
 
 1. Alexa chiede «Come stai, davvero?». Si risponde con un'etichetta del pannello (sto alla grande, un po' giù, ansioso, stanco, motivato, rilassato) o con parole proprie.
 2. Il motore dell'estensione legge l'umore: `lib/mood.js`, il profilo locale (`lib/user-model.js`) e il controllo di sicurezza (`lib/safety.js`). Alexa dice l'insight, come il pannello.

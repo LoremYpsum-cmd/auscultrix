@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "auscultrix",
+      "invocationName": "il mio diario sonoro",
       "intents": [
         {
           "name": "LabelIntent",
